@@ -644,7 +644,7 @@
               <a class="btn-app btn-app-secundario" href="#descarga" data-app-link="student-firebase" target="_blank" rel="noopener" hidden>
                 <span data-i18n="dl-firebase-btn">Probar vía Firebase</span>
               </a>
-              <span class="descarga-meta" data-i18n="dl-student-meta">APK · Android 10+ · v1.3 · 84 MB</span>
+              <span class="descarga-meta" data-app-info="student" data-i18n="dl-student-meta">APK · Android 10+ · v1.5 · 81 MB</span>
             </div>
           </div>
 
@@ -663,7 +663,7 @@
               <a class="btn-app btn-app-secundario" href="#descarga" data-app-link="verifier-firebase" target="_blank" rel="noopener" hidden>
                 <span data-i18n="dl-firebase-btn">Probar vía Firebase</span>
               </a>
-              <span class="descarga-meta" data-i18n="dl-verifier-meta">APK · Android 7+ · v1.0.2 · 54 MB</span>
+              <span class="descarga-meta" data-app-info="verifier" data-i18n="dl-verifier-meta">APK · Android 7+ · v1.0.2 · 54 MB</span>
             </div>
           </div>
 
@@ -891,6 +891,13 @@
          El nombre del .apk debe coincidir EXACTO con el archivo del release de GitHub.
          Si un enlace queda como <LINK_...>, ese botón se oculta solo. -->
     <script>
+      /* Versión, tamaño y Android mínimo de cada APK (se muestran en las tarjetas de descarga).
+         Al publicar un release nuevo, cambia SOLO la línea de esa app. */
+      const APP_INFO = {
+        student:  { version: 'v1.5',   size: '81 MB', android: '10+' },
+        verifier: { version: 'v1.0.2', size: '54 MB', android: '7+'  }
+      };
+
       const APP_LINKS = {
         'student-apk':       'https://github.com/Aplicaciones-Dispositivos-Moviles/SkillSwap-MobileApp/releases/latest/download/skillswap-student.apk',
         'student-firebase':  'https://appdistribution.firebase.dev/i/eb345a85ef8857fa',
@@ -1060,14 +1067,14 @@
           "dl-f3":          "Recibe avisos cuando un Verificador resuelva tu caso",
           "dl-f4":          "Empieza gratis con 1 ruta activa",
           "dl-student-btn": "Descargar APK",
-          "dl-student-meta": "APK · Android 10+ · v1.3 · 84 MB",
+          "dl-student-meta": "APK · Android {android} · {version} · {size}",
           "dl-v1": "Recibe casos según tus habilidades verificadas",
           "dl-v2": "Aprueba o rechaza con una rúbrica clara",
           "dl-v3": "Gana SkillCredits por cada caso resuelto",
           "dl-v4": "Canjea tus SkillCredits por beneficios",
           "dl-verifier-btn": "Descargar APK",
           "dl-firebase-btn": "Probar vía Firebase",
-          "dl-verifier-meta": "APK · Android 7+ · v1.0.2 · 54 MB",
+          "dl-verifier-meta": "APK · Android {android} · {version} · {size}",
           "dl-install-notice": "En Android debes permitir «instalar apps desconocidas» para tu navegador, y Play Protect puede mostrar una advertencia: es normal fuera de Play Store. El APK se guarda en la carpeta Descargas del celular.",
           "dl-requirement": "Para registrarte necesitas un correo institucional con dominio .edu.pe.",
           "dl-note":        "¿Quieres ver los planes antes?",
@@ -1297,14 +1304,14 @@
           "dl-f3":          "Get notified when a Verifier resolves your case",
           "dl-f4":          "Start for free with 1 active path",
           "dl-student-btn": "Download APK",
-          "dl-student-meta": "APK · Android 10+ · v1.3 · 84 MB",
+          "dl-student-meta": "APK · Android {android} · {version} · {size}",
           "dl-v1": "Get cases that match your verified skills",
           "dl-v2": "Approve or reject with a clear rubric",
           "dl-v3": "Earn SkillCredits for every case you resolve",
           "dl-v4": "Redeem your SkillCredits for benefits",
           "dl-verifier-btn": "Download APK",
           "dl-firebase-btn": "Join the Firebase beta",
-          "dl-verifier-meta": "APK · Android 7+ · v1.0.2 · 54 MB",
+          "dl-verifier-meta": "APK · Android {android} · {version} · {size}",
           "dl-install-notice": "On Android you need to allow “install unknown apps” for your browser, and Play Protect may show a warning: this is normal outside the Play Store. The APK is saved in your phone's Downloads folder.",
           "dl-requirement": "To sign up you need an institutional email with a .edu.pe domain.",
           "dl-note":        "Want to see the plans first?",
@@ -1422,7 +1429,11 @@
 
         document.querySelectorAll('[data-i18n]').forEach(el => {
           const key = el.getAttribute('data-i18n');
-          if (t[key] !== undefined) el.textContent = t[key];
+          if (t[key] === undefined) return;
+          let text = t[key];
+          const info = APP_INFO[el.dataset.appInfo];
+          if (info) text = text.replace(/\{(version|size|android)\}/g, (_, k) => info[k]);
+          el.textContent = text;
         });
 
         document.querySelectorAll('[data-i18n-aria]').forEach(el => {
